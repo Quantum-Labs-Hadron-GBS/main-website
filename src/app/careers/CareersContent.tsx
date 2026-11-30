@@ -292,26 +292,19 @@ export default function CareersContent() {
               <motion.div className={styles.workItem} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }}>
                 <div className={styles.workNum}>01</div>
                 <div>
-                  <h3 className={styles.workItemTitle}>Hybrid & Remote-First Options</h3>
-                  <p className={styles.workItemDesc}>We trust our people to do great work wherever they are.</p>
+                  <h3 className={styles.workItemTitle}>Agile Delivery Model</h3>
+                  <p className={styles.workItemDesc}>Sprint-based POD structure means clear ownership and regular rhythm.</p>
                 </div>
               </motion.div>
               <motion.div className={styles.workItem} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.1 }}>
                 <div className={styles.workNum}>02</div>
                 <div>
-                  <h3 className={styles.workItemTitle}>Agile Delivery Model</h3>
-                  <p className={styles.workItemDesc}>Sprint-based POD structure means clear ownership and regular rhythm.</p>
-                </div>
-              </motion.div>
-              <motion.div className={styles.workItem} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
-                <div className={styles.workNum}>03</div>
-                <div>
                   <h3 className={styles.workItemTitle}>Collaboration Tools</h3>
                   <p className={styles.workItemDesc}>Modern tooling to keep globally distributed teams aligned and connected.</p>
                 </div>
               </motion.div>
-              <motion.div className={styles.workItem} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.3 }}>
-                <div className={styles.workNum}>04</div>
+              <motion.div className={styles.workItem} initial={{ opacity: 0, y: 20 }} whileInView={{ opacity: 1, y: 0 }} viewport={{ once: true }} transition={{ delay: 0.2 }}>
+                <div className={styles.workNum}>03</div>
                 <div>
                   <h3 className={styles.workItemTitle}>Reasonable Intensity</h3>
                   <p className={styles.workItemDesc}>We work hard when it matters; we don’t manufacture urgency.</p>

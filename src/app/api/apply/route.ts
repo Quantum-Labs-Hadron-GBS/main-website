@@ -153,7 +153,7 @@ export async function POST(req: NextRequest) {
 
     const { error: resendError } = await resend.emails.send({
       from: "Hadron Careers <noreply@hadrongbs.com>",
-      to: ["quantum.lab@hadrongbs.com"],
+      to: ["careers@hadrongbs.com"],
       subject: `New Job Application: ${esc(applicantData.fullName) || "Applicant"} - ${esc(applicantData.position)}`,
       html: `
         <div style="font-family: Arial, sans-serif; line-height: 1.6; color: #333;">

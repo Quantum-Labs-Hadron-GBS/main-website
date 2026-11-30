@@ -11,6 +11,9 @@ export const WORK_TYPE_LABELS: Record<WorkType, string> = {
   Hybrid: "Hybrid",
 };
 
+export const EMPLOYMENT_TYPES = ["Full-time", "Part-time"] as const;
+export type EmploymentType = (typeof EMPLOYMENT_TYPES)[number];
+
 export const JOB_STATUSES = ["open", "closed"] as const;
 export type JobStatus = (typeof JOB_STATUSES)[number];
 
@@ -22,6 +25,8 @@ export interface Job {
   title: string;
   department: string;
   workType: WorkType;
+  /** Full-time / Part-time: shown on the job page instead of the department */
+  employmentType: EmploymentType;
   location: string;
   status: JobStatus;
   /** Job description (plain text with light formatting, see JobDescription component) */
@@ -31,7 +36,7 @@ export interface Job {
   updatedAt: number;
 }
 
-export type JobInput = Pick<Job, "jobCode" | "title" | "department" | "workType" | "location" | "status" | "description">;
+export type JobInput = Pick<Job, "jobCode" | "title" | "department" | "workType" | "employmentType" | "location" | "status" | "description">;
 
 /** Departments HR can pick in the dashboard; also the Department filter on Explore Jobs. */
 export const DEPARTMENT_SUGGESTIONS = [
@@ -81,6 +86,7 @@ export function validateJobInput(
     title: str("title").replace(/\s+/g, " "),
     department: str("department").replace(/\s+/g, " "),
     workType: str("workType") as WorkType,
+    employmentType: (str("employmentType") || "Full-time") as EmploymentType,
     location: str("location").replace(/\s+/g, " "),
     status: (str("status") || "open") as JobStatus,
     description: (typeof src.description === "string" ? src.description : "").replace(/\r\n/g, "\n").trim(),
@@ -101,6 +107,7 @@ export function validateJobInput(
     errors.jobCode = "Job ID must be 2–40 characters: letters, numbers, hyphens or underscores.";
   }
   if (!WORK_TYPES.includes(value.workType)) errors.workType = "Choose WFO, WFH or Hybrid.";
+  if (!EMPLOYMENT_TYPES.includes(value.employmentType)) errors.employmentType = "Choose Full-time or Part-time.";
   if (!JOB_STATUSES.includes(value.status)) errors.status = "Status must be open or closed.";
 
   return Object.keys(errors).length ? { ok: false, errors } : { ok: true, value };
