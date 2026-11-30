@@ -1,7 +1,7 @@
 // Job postings storage: Cloudflare D1 (binding "CAREERS_DB", see wrangler.jsonc).
 // Server only. Production: Cloudflare Workers D1. `next dev`: local SQLite file (devDb.ts).
 import { getCloudflareContext } from "@opennextjs/cloudflare";
-import type { Job, JobInput, JobStatus, WorkType } from "./types";
+import type { EmploymentType, Job, JobInput, JobStatus, WorkType } from "./types";
 
 // Minimal D1 typings (avoids pulling in @cloudflare/workers-types)
 interface D1Result<T> {
@@ -57,6 +57,7 @@ async function getDb(): Promise<D1Database> {
           title TEXT NOT NULL,
           department TEXT NOT NULL,
           work_type TEXT NOT NULL,
+          employment_type TEXT NOT NULL DEFAULT 'Full-time',
           location TEXT NOT NULL,
           status TEXT NOT NULL DEFAULT 'open',
           description TEXT NOT NULL,
@@ -78,7 +79,13 @@ async function getDb(): Promise<D1Database> {
           updated_at INTEGER NOT NULL
         )`),
       ])
-      .then(() => undefined)
+      .then(async () => {
+        // Jobs tables created before employment type existed get the column added once (existing jobs = Full-time)
+        const { results } = await db!.prepare("PRAGMA table_info(jobs)").all<{ name: string }>();
+        if (!results.some((c) => c.name === "employment_type")) {
+          await db!.prepare("ALTER TABLE jobs ADD COLUMN employment_type TEXT NOT NULL DEFAULT 'Full-time'").run();
+        }
+      })
       .catch((err) => {
         schemaReady = null;
         throw err;
@@ -99,6 +106,7 @@ interface JobRow {
   title: string;
   department: string;
   work_type: string;
+  employment_type: string | null;
   location: string;
   status: string;
   description: string;
@@ -112,6 +120,7 @@ const toJob = (r: JobRow): Job => ({
   title: r.title,
   department: r.department,
   workType: r.work_type as WorkType,
+  employmentType: (r.employment_type === "Part-time" ? "Part-time" : "Full-time") as EmploymentType,
   location: r.location,
   status: r.status as JobStatus,
   description: r.description,
@@ -175,10 +184,10 @@ export async function createJob(input: JobInput): Promise<Job> {
   const job: Job = { id: crypto.randomUUID(), ...input, createdAt: now, updatedAt: now };
   await db
     .prepare(
-      `INSERT INTO jobs (id, job_code, title, department, work_type, location, status, description, created_at, updated_at)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
+      `INSERT INTO jobs (id, job_code, title, department, work_type, employment_type, location, status, description, created_at, updated_at)
+       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`
     )
-    .bind(job.id, job.jobCode, job.title, job.department, job.workType, job.location, job.status, job.description, now, now)
+    .bind(job.id, job.jobCode, job.title, job.department, job.workType, job.employmentType, job.location, job.status, job.description, now, now)
     .run();
   return job;
 }
@@ -189,10 +198,10 @@ export async function updateJob(id: string, input: JobInput): Promise<Job | null
   const now = Date.now();
   const res = await db
     .prepare(
-      `UPDATE jobs SET job_code = ?, title = ?, department = ?, work_type = ?, location = ?, status = ?, description = ?, updated_at = ?
+      `UPDATE jobs SET job_code = ?, title = ?, department = ?, work_type = ?, employment_type = ?, location = ?, status = ?, description = ?, updated_at = ?
        WHERE id = ?`
     )
-    .bind(input.jobCode, input.title, input.department, input.workType, input.location, input.status, input.description, now, id)
+    .bind(input.jobCode, input.title, input.department, input.workType, input.employmentType, input.location, input.status, input.description, now, id)
     .run();
   if (!res.meta?.changes) return null;
   const row = await db.prepare("SELECT * FROM jobs WHERE id = ?").bind(id).first<JobRow>();

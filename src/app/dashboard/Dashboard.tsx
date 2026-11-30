@@ -8,7 +8,7 @@ import {
 } from "lucide-react";
 import JobDescription from "../components/JobDescription/JobDescription";
 import {
-  DEPARTMENT_SUGGESTIONS, LOCATION_SUGGESTIONS, WORK_TYPES, WORK_TYPE_LABELS, formatDate, jobHref,
+  DEPARTMENT_SUGGESTIONS, EMPLOYMENT_TYPES, LOCATION_SUGGESTIONS, WORK_TYPES, WORK_TYPE_LABELS, formatDate, jobHref,
   validateJobInput, type Job, type JobInput, type JobStatus,
 } from "@/lib/careers/types";
 import styles from "./Dashboard.module.css";
@@ -44,6 +44,7 @@ const emptyForm = (jobCode = ""): JobInput => ({
   title: "",
   department: "",
   workType: "Hybrid",
+  employmentType: "Full-time",
   location: "",
   status: "open",
   description: "",
@@ -175,8 +176,8 @@ export default function Dashboard({ email, initialJobs, loadError }: { email: st
 
   const openEdit = (job: Job) => {
     setEditing(job);
-    const { jobCode, title, department, workType, location, status, description } = job;
-    setForm({ jobCode, title, department, workType, location, status, description });
+    const { jobCode, title, department, workType, employmentType, location, status, description } = job;
+    setForm({ jobCode, title, department, workType, employmentType, location, status, description });
     setFieldErrors({});
     setFormError("");
     setJdTab("write");
@@ -185,8 +186,8 @@ export default function Dashboard({ email, initialJobs, loadError }: { email: st
 
   const openDuplicate = (job: Job) => {
     setEditing(null);
-    const { title, department, workType, location, description } = job;
-    setForm({ jobCode: suggestJobCode(jobs), title, department, workType, location, status: "open", description });
+    const { title, department, workType, employmentType, location, description } = job;
+    setForm({ jobCode: suggestJobCode(jobs), title, department, workType, employmentType, location, status: "open", description });
     setFieldErrors({});
     setFormError("");
     setJdTab("write");
@@ -552,6 +553,25 @@ export default function Dashboard({ email, initialJobs, loadError }: { email: st
                     ))}
                   </div>
                   {fieldErrors.workType && <small>{fieldErrors.workType}</small>}
+                </div>
+
+                <div className={styles.field}>
+                  <span>Employment type <em>*</em></span>
+                  <div className={styles.choice} role="radiogroup" aria-label="Employment type">
+                    {EMPLOYMENT_TYPES.map((t) => (
+                      <button
+                        key={t}
+                        type="button"
+                        role="radio"
+                        aria-checked={form.employmentType === t}
+                        className={form.employmentType === t ? styles.choiceOn : ""}
+                        onClick={() => setField("employmentType", t)}
+                      >
+                        {t}
+                      </button>
+                    ))}
+                  </div>
+                  {fieldErrors.employmentType && <small>{fieldErrors.employmentType}</small>}
                 </div>
 
                 <label className={styles.field}>

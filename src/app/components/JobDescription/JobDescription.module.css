@@ -59,6 +59,14 @@
   margin-top: 0;
 }
 
+/* Job page: body text justified (headings stay left) */
+.large .para,
+.large li {
+  text-align: justify;
+  text-justify: inter-word;
+  hyphens: auto;
+}
+
 /* Dashboard preview */
 .compact {
   font-size: 0.95rem;

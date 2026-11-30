@@ -1,7 +1,7 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { MapPin, Building2, House, Hash, CalendarClock, CircleArrowLeft, CircleAlert, ArrowRight } from "lucide-react";
+import { MapPin, BriefcaseBusiness, House, Hash, CalendarClock, CircleArrowLeft, CircleAlert, ArrowRight } from "lucide-react";
 import Navbar from "../../../components/Navbar/Navbar";
 import Footer from "../../../components/Footer/Footer";
 import JobDescription, { jdExcerpt } from "../../../components/JobDescription/JobDescription";
@@ -55,7 +55,7 @@ function jobPostingSchema(job: Job) {
       .join("<br>"),
     identifier: { "@type": "PropertyValue", name: SITE_NAME, value: job.jobCode },
     datePosted: new Date(job.createdAt).toISOString(),
-    employmentType: "FULL_TIME",
+    employmentType: job.employmentType === "Part-time" ? "PART_TIME" : "FULL_TIME",
     hiringOrganization: { "@type": "Organization", name: SITE_NAME, sameAs: SITE_URL, logo: LOGO_URL },
     jobLocation: { "@type": "Place", address: { "@type": "PostalAddress", addressLocality: job.location } },
     ...(job.workType === "WFH" ? { jobLocationType: "TELECOMMUTE" } : {}),
@@ -83,7 +83,7 @@ export default async function JobDetailPage({ params }: PageProps<"/careers/expl
             <div className={styles.titleCard}>
               <h1 className={styles.title}>{job.title}</h1>
               <dl className={styles.facts}>
-                <div><dt><Building2 size={26} strokeWidth={1.6} /><span className={styles.srOnly}>Department</span></dt><dd>{job.department}</dd></div>
+                <div><dt><BriefcaseBusiness size={26} strokeWidth={1.6} /><span className={styles.srOnly}>Employment type</span></dt><dd>{job.employmentType}</dd></div>
                 <div><dt><House size={26} strokeWidth={1.6} /><span className={styles.srOnly}>Work type</span></dt><dd>{WORK_TYPE_LABELS[job.workType]}</dd></div>
                 <div><dt><Hash size={26} strokeWidth={1.6} /><span className={styles.srOnly}>Job ID</span></dt><dd>{job.jobCode}</dd></div>
                 <div><dt><MapPin size={26} strokeWidth={1.6} /><span className={styles.srOnly}>Location</span></dt><dd>{job.location}</dd></div>
